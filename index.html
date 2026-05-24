@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teen Wellbeing Check-In — A Screening Tool for Parents</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --ink: #1f2937;
+    --ink-soft: #4b5563;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --good: #10b981;
+    --warn: #f59e0b;
+    --alert: #ef4444;
+    --crisis-bg: #fef2f2;
+    --crisis-border: #fecaca;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(15,23,42,0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  header.app-header {
+    text-align: center;
+    padding: 28px 0 16px;
+  }
+  header.app-header h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  header.app-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .crisis-banner {
+    background: var(--crisis-bg);
+    border: 1px solid var(--crisis-border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #7f1d1d;
+  }
+  .crisis-banner strong { color: #991b1b; }
+  .crisis-banner a {
+    color: #991b1b;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .disclaimer {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #78350f;
+    margin-bottom: 16px;
+  }
+
+  h2 { font-size: 20px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  h3 { font-size: 16px; margin: 18px 0 8px; }
+  p { margin: 0 0 12px; color: var(--ink-soft); }
+
+  .lead { font-size: 16px; color: var(--ink-soft); }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 14px 0;
+  }
+  .field label { font-size: 14px; color: var(--ink-soft); }
+  .field input[type="text"], .field input[type="number"], .field select {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .field input:focus, .field select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+
+  .button-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 11px 18px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.05s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  button.primary {
+    background: var(--accent);
+    color: white;
+  }
+  button.primary:hover { background: #4338ca; }
+  button.primary:disabled {
+    background: #c7d2fe;
+    cursor: not-allowed;
+  }
+  button.secondary {
+    background: white;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  button.secondary:hover { background: #f9fafb; }
+  button:active { transform: translateY(1px); }
+
+  .progress {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0 0 16px;
+  }
+  .progress > div {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .progress-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .question-card .question-text {
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  .question-card .domain-tag {
+    display: inline-block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    background: white;
+    transition: border-color 0.1s ease, background 0.1s ease;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .option:hover { background: #fafbff; border-color: #c7d2fe; }
+  .option input { accent-color: var(--accent); width: 18px; height: 18px; }
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .results-summary {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 12px 0 20px;
+  }
+  .domain-row {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fff;
+  }
+  .domain-row .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .domain-row .name { font-weight: 600; font-size: 15px; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .badge.low { background: #ecfdf5; color: #065f46; }
+  .badge.mild { background: #fef3c7; color: #92400e; }
+  .badge.moderate { background: #ffedd5; color: #9a3412; }
+  .badge.elevated { background: #fee2e2; color: #991b1b; }
+
+  .meter {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .meter > div { height: 100%; border-radius: 999px; }
+  .meter > div.low { background: var(--good); }
+  .meter > div.mild { background: #facc15; }
+  .meter > div.moderate { background: var(--warn); }
+  .meter > div.elevated { background: var(--alert); }
+
+  .domain-row .desc { font-size: 14px; color: var(--ink-soft); margin: 6px 0 0; }
+  .domain-row details { margin-top: 10px; }
+  .domain-row details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .domain-row ul { padding-left: 20px; margin: 8px 0 4px; }
+  .domain-row ul li { margin-bottom: 6px; font-size: 14px; color: var(--ink-soft); }
+
+  .crisis-flag {
+    background: #7f1d1d;
+    color: white;
+    padding: 18px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+  }
+  .crisis-flag h2 { color: white; margin-top: 0; }
+  .crisis-flag a { color: #fecaca; font-weight: 600; }
+  .crisis-flag p { color: #fee2e2; }
+
+  .convo-starter {
+    background: var(--accent-soft);
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-size: 14px;
+    color: #3730a3;
+  }
+  .convo-starter strong { color: #312e81; }
+
+  .resource-list { font-size: 14px; }
+  .resource-list li { margin-bottom: 8px; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 24px;
+  }
+
+  @media print {
+    body { background: white; }
+    .crisis-banner, .button-row, .progress, .progress-label { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+  }
+
+  @media (max-width: 520px) {
+    .container { padding: 16px 12px 60px; }
+    .card { padding: 18px; }
+    header.app-header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="app-header">
+    <h1>Teen Wellbeing Check-In</h1>
+    <p>A screening &amp; reflection tool for parents and teens</p>
+  </header>
+
+  <!-- Always-visible crisis banner -->
+  <div class="crisis-banner" role="region" aria-label="Crisis resources">
+    <strong>In crisis right now?</strong>
+    In the US, call or text <a href="tel:988">988</a> (Suicide &amp; Crisis Lifeline) or text <strong>HOME</strong> to <a href="sms:741741">741741</a> (Crisis Text Line). Outside the US, contact your local emergency number.
+  </div>
+
+  <!-- View: Intro -->
+  <section id="view-intro" class="card">
+    <h2>Welcome</h2>
+    <p class="lead">
+      This short check-in helps you reflect on how a teenager is doing across several areas of wellbeing — mood, anxiety, sleep, school, social life, and self-image — and gives parents specific, practical suggestions for how to support them.
+    </p>
+
+    <div class="disclaimer">
+      <strong>This is not a diagnosis.</strong> No questionnaire can replace evaluation by a licensed mental health professional. Use these results as a starting point for conversation and, when indicated, as a prompt to seek professional support.
+    </div>
+
+    <h3>Who is filling this out?</h3>
+    <div class="field">
+      <label for="respondent">Respondent</label>
+      <select id="respondent">
+        <option value="parent">A parent or caregiver, reflecting on my teen</option>
+        <option value="teen">The teen themselves</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="teen-name">Teen's first name (optional, stays on this device)</label>
+      <input id="teen-name" type="text" placeholder="e.g. Alex" maxlength="40" />
+    </div>
+
+    <div class="field">
+      <label for="teen-age">Teen's age</label>
+      <input id="teen-age" type="number" min="10" max="19" placeholder="13–19" />
+    </div>
+
+    <p style="font-size: 13px; color: var(--muted); margin-top: 14px;">
+      Your responses stay in this browser. Nothing is uploaded or saved on a server.
+    </p>
+
+    <div class="button-row">
+      <span></span>
+      <button class="primary" id="btn-start">Begin check-in</button>
+    </div>
+  </section>
+
+  <!-- View: Quiz -->
+  <section id="view-quiz" class="card question-card" style="display:none;">
+    <div class="progress-label">
+      <span id="progress-text">Question 1 of 24</span>
+    </div>
+    <div class="progress"><div id="progress-bar"></div></div>
+
+    <span class="domain-tag" id="domain-tag">Mood</span>
+    <div class="question-text" id="question-text">Question goes here</div>
+    <div class="options" id="options"></div>
+
+    <div class="button-row">
+      <button class="secondary" id="btn-back">Back</button>
+      <button class="primary" id="btn-next" disabled>Next</button>
+    </div>
+  </section>
+
+  <!-- View: Results -->
+  <section id="view-results" style="display:none;">
+    <div id="crisis-flag-slot"></div>
+
+    <div class="card">
+      <h2>Results for <span id="result-name">your teen</span></h2>
+      <p>Each area below shows a screening level based on the responses. <strong>Higher levels do not mean a diagnosis.</strong> They mean it may be worth paying closer attention, opening a conversation, and — at moderate or elevated levels — consulting a professional.</p>
+
+      <div class="results-summary" id="results-summary"></div>
+    </div>
+
+    <div class="card">
+      <h2>How to start the conversation</h2>
+      <div class="convo-starter" id="convo-starter"></div>
+      <h3>General tips for parents</h3>
+      <ul>
+        <li><strong>Listen more than you talk.</strong> Aim to understand before you advise. Reflect back what you hear ("It sounds like school has felt really heavy lately").</li>
+        <li><strong>Validate feelings, even when you disagree with the behavior.</strong> "That makes sense you'd feel that way" is not the same as agreeing.</li>
+        <li><strong>Stay calm if they share something hard.</strong> A measured reaction keeps the door open for them to come back.</li>
+        <li><strong>Be patient.</strong> Teens often need several conversations, not one big talk.</li>
+        <li><strong>Take care of yourself, too.</strong> Supporting a struggling teen is hard. Your own steady ground matters.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>When to seek professional support</h2>
+      <p>Consider reaching out to your teen's pediatrician, school counselor, or a licensed mental health professional if any of the following are true:</p>
+      <ul>
+        <li>Any area above scored <strong>Moderate</strong> or <strong>Elevated</strong>.</li>
+        <li>Symptoms have lasted two weeks or more, or are getting worse.</li>
+        <li>Your teen is withdrawing from friends, family, or activities they used to enjoy.</li>
+        <li>Their functioning at school, at home, or with peers is meaningfully affected.</li>
+        <li>You notice any signs of self-harm, talk of death or suicide, or substance use.</li>
+        <li>Your instinct tells you something is off — parental intuition matters.</li>
+      </ul>
+
+      <h3>Resources</h3>
+      <ul class="resource-list">
+        <li><strong>988 Suicide &amp; Crisis Lifeline</strong> — call or text 988 (US, 24/7)</li>
+        <li><strong>Crisis Text Line</strong> — text HOME to 741741 (US/UK/IE/CA)</li>
+        <li><strong>The Trevor Project</strong> (LGBTQ+ youth) — call 1-866-488-7386 or text START to 678-678</li>
+        <li><strong>SAMHSA Helpline</strong> — 1-800-662-4357 (treatment referral, free, confidential)</li>
+        <li><strong>Your teen's pediatrician</strong> can refer you to local mental health providers.</li>
+        <li><strong>School counselor</strong> — free, in-school first point of contact.</li>
+      </ul>
+    </div>
+
+    <div class="button-row">
+      <button class="secondary" id="btn-print">Print / Save as PDF</button>
+      <button class="secondary" id="btn-restart">Start over</button>
+    </div>
+
+    <footer>
+      This tool offers educational guidance only and is not a substitute for professional evaluation, diagnosis, or treatment.
+    </footer>
+  </section>
+
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   Teen Wellbeing Check-In
+   Screening tool inspired by validated adolescent measures
+   (PHQ-A, GAD-7, sleep & psychosocial screeners).
+   NOT a diagnostic instrument.
+   --------------------------------------------------------- */
+
+// Response scale: 0 = not at all, 1 = several days, 2 = more than half the days, 3 = nearly every day
+const FREQUENCY_OPTIONS = [
+  { label: "Not at all", value: 0 },
+  { label: "Several days", value: 1 },
+  { label: "More than half the days", value: 2 },
+  { label: "Nearly every day", value: 3 },
+];
+
+// Agreement scale, used for self-esteem / social items
+const AGREE_OPTIONS = [
+  { label: "Strongly disagree", value: 0 },
+  { label: "Disagree", value: 1 },
+  { label: "Agree", value: 2 },
+  { label: "Strongly agree", value: 3 },
+];
+
+// Reverse-coded agreement scale for positively-worded items
+const AGREE_OPTIONS_REVERSE = [
+  { label: "Strongly disagree", value: 3 },
+  { label: "Disagree", value: 2 },
+  { label: "Agree", value: 1 },
+  { label: "Strongly agree", value: 0 },
+];
+
+// Each question carries: domain, prompts for both perspectives, options, and a `safety` flag if relevant.
+const QUESTIONS = [
+  // ----- Mood / Depression (PHQ-A inspired) -----
+  { domain: "mood",
+    teen: "Over the last 2 weeks, how often have you felt down, depressed, or hopeless?",
+    parent: "Over the last 2 weeks, how often has your teen seemed down, depressed, or hopeless?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "mood",
+    teen: "Over the last 2 weeks, how often have you had little interest or pleasure in doing things you usually enjoy?",
+    parent: "Over the last 2 weeks, how often has your teen shown little interest or pleasure in things they usually enjoy?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "mood",
+    teen: "Over the last 2 weeks, how often have you felt tired or had little energy?",
+    parent: "Over the last 2 weeks, how often has your teen seemed tired or low on energy beyond what you'd expect?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "mood",
+    teen: "Over the last 2 weeks, how often have you felt bad about yourself, or like you're a failure or have let people down?",
+    parent: "Over the last 2 weeks, how often has your teen expressed feeling bad about themselves, like a failure, or letting people down?",
+    options: FREQUENCY_OPTIONS },
+
+  // ----- Anxiety (GAD-7 inspired) -----
+  { domain: "anxiety",
+    teen: "Over the last 2 weeks, how often have you felt nervous, anxious, or on edge?",
+    parent: "Over the last 2 weeks, how often has your teen seemed nervous, anxious, or on edge?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "anxiety",
+    teen: "Over the last 2 weeks, how often have you not been able to stop or control worrying?",
+    parent: "Over the last 2 weeks, how often has your teen seemed unable to stop worrying about things?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "anxiety",
+    teen: "Over the last 2 weeks, how often have you had trouble relaxing?",
+    parent: "Over the last 2 weeks, how often has your teen had trouble relaxing or settling?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "anxiety",
+    teen: "Over the last 2 weeks, how often have you felt afraid as if something awful might happen?",
+    parent: "Over the last 2 weeks, how often has your teen seemed afraid that something bad might happen?",
+    options: FREQUENCY_OPTIONS },
+
+  // ----- Sleep -----
+  { domain: "sleep",
+    teen: "How often have you had trouble falling or staying asleep, or sleeping too much?",
+    parent: "How often has your teen had trouble falling/staying asleep, or sleeping much more than usual?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "sleep",
+    teen: "How often have you woken up still feeling unrested?",
+    parent: "How often does your teen wake up still seeming unrested, even after a full night?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "sleep",
+    teen: "How often does screen use late at night cut into your sleep?",
+    parent: "How often does late-night screen use seem to cut into your teen's sleep?",
+    options: FREQUENCY_OPTIONS },
+
+  // ----- School / Focus -----
+  { domain: "school",
+    teen: "How often have you had trouble concentrating on things like schoolwork, reading, or conversations?",
+    parent: "How often has your teen had trouble concentrating on schoolwork, reading, or conversations?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "school",
+    teen: "How often has school felt overwhelming or pointless lately?",
+    parent: "How often does your teen describe school as overwhelming, pointless, or unbearable?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "school",
+    teen: "How often have you wanted to avoid school or skipped classes?",
+    parent: "How often has your teen wanted to avoid school or actually skipped classes?",
+    options: FREQUENCY_OPTIONS },
+
+  // ----- Social / Peers -----
+  { domain: "social",
+    teen: "How often have you felt lonely, even when other people are around?",
+    parent: "How often does your teen seem lonely, even around other people?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "social",
+    teen: "I have at least one friend I can really talk to.",
+    parent: "My teen has at least one friend they can really talk to.",
+    options: AGREE_OPTIONS_REVERSE },
+  { domain: "social",
+    teen: "How often have you felt left out, picked on, or bullied (in person or online)?",
+    parent: "How often does your teen seem to have been left out, picked on, or bullied (in person or online)?",
+    options: FREQUENCY_OPTIONS },
+
+  // ----- Self-image / Self-esteem -----
+  { domain: "selfimage",
+    teen: "I feel okay about who I am.",
+    parent: "My teen seems to feel okay about who they are.",
+    options: AGREE_OPTIONS_REVERSE },
+  { domain: "selfimage",
+    teen: "I worry a lot about how I look or what others think of my body.",
+    parent: "My teen worries a lot about how they look or what others think of their body.",
+    options: AGREE_OPTIONS },
+  { domain: "selfimage",
+    teen: "Social media often leaves me feeling worse about myself.",
+    parent: "Social media seems to often leave my teen feeling worse about themselves.",
+    options: AGREE_OPTIONS },
+
+  // ----- Family / Connection -----
+  { domain: "family",
+    teen: "I feel like I can talk to a parent or caregiver when something is bothering me.",
+    parent: "My teen feels like they can come to me (or another caregiver) when something is bothering them.",
+    options: AGREE_OPTIONS_REVERSE },
+  { domain: "family",
+    teen: "How often have arguments or tension at home felt hard to cope with?",
+    parent: "How often have arguments or tension at home seemed hard for your teen to cope with?",
+    options: FREQUENCY_OPTIONS },
+
+  // ----- Safety items (handled specially in scoring) -----
+  { domain: "safety",
+    safety: true,
+    teen: "Over the last 2 weeks, how often have you had thoughts that you would be better off dead, or of hurting yourself in some way?",
+    parent: "Over the last 2 weeks, how often has your teen expressed thoughts that they'd be better off dead, or of hurting themselves?",
+    options: FREQUENCY_OPTIONS },
+  { domain: "safety",
+    safety: true,
+    teen: "How often have you used alcohol, vapes, or other substances to cope with feelings?",
+    parent: "How often, to your knowledge, has your teen used alcohol, vapes, or other substances to cope with feelings?",
+    options: FREQUENCY_OPTIONS },
+];
+
+// Domain metadata: friendly name, what it screens, and parent suggestions per level
+const DOMAINS = {
+  mood: {
+    name: "Mood",
+    description: "Sadness, hopelessness, low energy, loss of interest.",
+    suggestions: {
+      low: [
+        "Keep open check-ins — even a low score benefits from regular, low-pressure conversations.",
+        "Protect routines that support mood: sleep, sunlight, movement, time with people who care."
+      ],
+      mild: [
+        "Schedule small, regular one-on-one time (a walk, a meal, a drive) without phones.",
+        "Gently notice changes out loud: 'You've seemed quieter lately — I'm here whenever you want to talk.'",
+        "Encourage one enjoyable activity per week, even when motivation is low — behavioral activation matters.",
+        "Watch for trajectory: if it's the same or worse in 2 weeks, take the next step."
+      ],
+      moderate: [
+        "Have a direct conversation: name what you're seeing and ask how they're doing.",
+        "Consult your teen's pediatrician or a licensed therapist who works with adolescents.",
+        "Reduce known stressors where you can (workload, sleep debt, conflict at home).",
+        "Don't go it alone — loop in another trusted adult (school counselor, family member, coach)."
+      ],
+      elevated: [
+        "Seek a professional evaluation soon — pediatrician, therapist, or psychiatrist.",
+        "Ask directly and calmly about thoughts of self-harm or suicide. Asking does not plant the idea.",
+        "Increase supervision and connection without being punitive — your steady presence matters.",
+        "If safety is in question, contact 988 or go to an emergency department."
+      ]
+    }
+  },
+  anxiety: {
+    name: "Anxiety",
+    description: "Worry, nervousness, restlessness, fear.",
+    suggestions: {
+      low: [
+        "Normalize that some anxiety is healthy — it's the signal something matters.",
+        "Model calm coping out loud: 'I'm noticing I'm tense, I'm going to take a few breaths.'"
+      ],
+      mild: [
+        "Teach a simple grounding tool together: 5-4-3-2-1 (5 things you see, 4 hear, 3 touch, 2 smell, 1 taste).",
+        "Avoid the trap of over-reassurance ('You'll be fine!'). Instead: 'That sounds really hard. What part feels biggest right now?'",
+        "Keep caffeine low and sleep consistent — both move anxiety levels meaningfully.",
+        "Help them face small fears in small steps rather than avoiding them."
+      ],
+      moderate: [
+        "Consider a referral to a therapist trained in CBT for anxiety — it's well-evidenced for teens.",
+        "Look for avoidance patterns (skipping school, social events, activities) and treat them as the signal, not the problem.",
+        "Loop in their school: 504 accommodations or counselor check-ins can ease pressure.",
+        "Watch for physical symptoms (headaches, stomach aches, panic) — these often track with anxiety."
+      ],
+      elevated: [
+        "Seek professional evaluation. Anxiety at this level often responds well to therapy, and sometimes medication.",
+        "Reduce demands temporarily where you can — recovery needs bandwidth.",
+        "If they're having panic attacks, learn the pattern with them: it peaks and passes within minutes.",
+        "Check for related issues: sleep, substance use, social media use, trauma."
+      ]
+    }
+  },
+  sleep: {
+    name: "Sleep",
+    description: "Sleep quality, quantity, and screen interference.",
+    suggestions: {
+      low: [
+        "Keep doing what's working — consistent sleep is a foundation for everything else.",
+        "Aim for 8–10 hours; most teens need more sleep than they get."
+      ],
+      mild: [
+        "Set a 'phones out of the bedroom' rule, ideally an hour before bed.",
+        "Hold a consistent wake-up time, even on weekends (within ~1 hour) — this resets the body clock fastest.",
+        "Get morning sunlight within 30 min of waking when possible.",
+        "Avoid caffeine after midday."
+      ],
+      moderate: [
+        "Sleep problems often signal anxiety or mood issues — look at those domains too.",
+        "Try a 30-minute wind-down routine: dim lights, no screens, warm shower, reading.",
+        "If they regularly can't fall asleep within 30 minutes, talk to their pediatrician.",
+        "Consider whether late-night gaming or chatting is masking underlying loneliness or stress."
+      ],
+      elevated: [
+        "Talk to a pediatrician about chronic sleep disruption — it can both cause and worsen mental health symptoms.",
+        "Rule out medical causes (sleep apnea, restless legs, thyroid).",
+        "If they're sleeping 12+ hours and still tired, treat that as a signal — it can indicate depression.",
+        "Consider a digital sunset: device curfew enforced at the router level if needed."
+      ]
+    }
+  },
+  school: {
+    name: "School & Focus",
+    description: "Concentration, school engagement, avoidance.",
+    suggestions: {
+      low: [
+        "Keep showing interest in what they're learning, not just their grades.",
+        "Ask about a high point and a low point of their school day."
+      ],
+      mild: [
+        "Separate the conversation about school from the conversation about feelings — and have both.",
+        "Help them break large assignments into 25-minute focused chunks.",
+        "Check whether sleep or anxiety is the real driver of focus problems.",
+        "Praise effort and strategy ('You stuck with that') over outcomes ('You got an A')."
+      ],
+      moderate: [
+        "Meet with their teacher or school counselor to understand what they're seeing.",
+        "Consider whether a learning difference, ADHD, or anxiety is being missed — ask the pediatrician for an evaluation.",
+        "If they're avoiding school, treat the underlying fear, don't just enforce attendance.",
+        "Reduce extracurricular load if they're stretched thin."
+      ],
+      elevated: [
+        "School refusal or significant academic decline warrants a professional evaluation.",
+        "Engage the school formally — request a 504 or IEP meeting.",
+        "Look closely for bullying, social anxiety, learning issues, or depression.",
+        "A brief, structured break (with a plan) is sometimes more useful than pushing through."
+      ]
+    }
+  },
+  social: {
+    name: "Social & Peers",
+    description: "Connection, loneliness, peer relationships, bullying.",
+    suggestions: {
+      low: [
+        "Make your home a place friends are welcome — proximity helps friendships deepen.",
+        "Stay curious about their friend group without interrogating."
+      ],
+      mild: [
+        "Help create low-effort social opportunities (rides, hosting, signing up for a class together).",
+        "If loneliness is the theme, focus on quality of one connection over quantity.",
+        "Coach social skills indirectly: roleplay tough conversations, debrief after social events.",
+        "Ask about online life as openly as offline — for many teens it's where their social world lives."
+      ],
+      moderate: [
+        "If bullying is happening (in person or online), document it and engage the school.",
+        "Consider whether social anxiety, depression, or a neurodevelopmental difference is affecting peer relationships.",
+        "Don't dismiss conflict as 'just drama' — to them, it can feel existential.",
+        "Therapy or a teen group can be especially useful when peer isolation is the main concern."
+      ],
+      elevated: [
+        "Persistent isolation is a meaningful risk factor — take it seriously.",
+        "Seek professional support, especially if cyberbullying or harassment is involved.",
+        "Help build at least one safe in-person connection: a club, faith community, sport, volunteer role.",
+        "Limit access to social platforms that consistently leave them feeling worse."
+      ]
+    }
+  },
+  selfimage: {
+    name: "Self-Image",
+    description: "Self-esteem, body image, social media impact.",
+    suggestions: {
+      low: [
+        "Keep validating effort and character, not just appearance or achievement.",
+        "Curate the home media diet a little — what they consume shapes the standard they hold themselves to."
+      ],
+      mild: [
+        "Avoid making comments about anyone's body (including your own) in front of them.",
+        "Talk openly about how social media presents a filtered, edited reality.",
+        "Ask what accounts make them feel worse, and help them unfollow without judgment.",
+        "Encourage activities where the body is functional, not decorative — sports, dance, hiking, building things."
+      ],
+      moderate: [
+        "If you see signs of disordered eating (food restriction, secret eating, body checking), consult a pediatrician promptly.",
+        "Consider a therapist who works with teens on body image and self-esteem.",
+        "Examine social media use frankly — for some teens, less really is more.",
+        "Watch how perfectionism shows up — it often hides as conscientiousness."
+      ],
+      elevated: [
+        "Persistent low self-image at this level often co-occurs with depression or eating concerns. Get a professional assessment.",
+        "Take any signs of self-harm, food restriction, or purging seriously — these need clinical attention.",
+        "Reduce mirror, scale, and selfie-comparison routines if they've become compulsive.",
+        "Make sure they hear unconditional regard from you, distinct from anything they do or look like."
+      ]
+    }
+  },
+  family: {
+    name: "Family Connection",
+    description: "Ability to come to a parent, tension at home.",
+    suggestions: {
+      low: [
+        "You're doing something right — keep the channels open.",
+        "Protect a regular, low-pressure ritual together (meals, a weekly drive, a show)."
+      ],
+      mild: [
+        "When they come to you, lead with curiosity, not solutions. Solutions land better after they feel heard.",
+        "Apologize when you get it wrong. It models repair and lowers their guard next time.",
+        "Notice when conversations only happen around problems — invest in connection during easy times too.",
+        "Be the safe place to bring bad news — your reaction the first time sets the pattern."
+      ],
+      moderate: [
+        "If conflict at home is frequent, consider family therapy — even a few sessions can shift the dynamic.",
+        "Look for patterns: same triggers, same time of day, same topics. Adjust upstream where you can.",
+        "Don't try to be both the enforcer and the confidant in the same conversation — separate the roles when possible.",
+        "Make sure they have at least one other trusted adult (a coach, aunt/uncle, therapist) in their corner."
+      ],
+      elevated: [
+        "When a teen doesn't feel safe coming to you, that's the most important signal here — not a judgment of you, a problem to solve together.",
+        "A family therapist can help open communication when it's gotten stuck.",
+        "Examine whether high-conflict situations, substance use, or mental health issues in any family member are contributing.",
+        "Lower the stakes of small disagreements so big ones still feel safe to bring."
+      ]
+    }
+  },
+  safety: {
+    name: "Safety Concerns",
+    description: "Thoughts of self-harm; substance use as coping.",
+    // safety suggestions are handled inline via the crisis flag, not in the regular grid
+  }
+};
+
+// Per-level thresholds: each domain has N questions, max score per question = 3 (so max total = 3N).
+// We compute mean per question and bucket: 0–0.5 = low, 0.5–1.25 = mild, 1.25–2.0 = moderate, 2.0+ = elevated.
+const LEVEL_THRESHOLDS = [
+  { max: 0.5, level: "low" },
+  { max: 1.25, level: "mild" },
+  { max: 2.0, level: "moderate" },
+  { max: Infinity, level: "elevated" }
+];
+
+const LEVEL_LABELS = {
+  low: "Low concern",
+  mild: "Mild — worth watching",
+  moderate: "Moderate — open conversation",
+  elevated: "Elevated — consult a professional"
+};
+
+// --- State ---
+const state = {
+  index: 0,
+  answers: new Array(QUESTIONS.length).fill(null),
+  respondent: "parent",
+  teenName: "",
+  teenAge: null
+};
+
+// --- DOM helpers ---
+const $ = id => document.getElementById(id);
+
+function show(viewId) {
+  ["view-intro", "view-quiz", "view-results"].forEach(id => {
+    $(id).style.display = id === viewId ? "" : "none";
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// --- Intro -> Quiz ---
+$("btn-start").addEventListener("click", () => {
+  state.respondent = $("respondent").value;
+  state.teenName = $("teen-name").value.trim();
+  const age = parseInt($("teen-age").value, 10);
+  state.teenAge = isNaN(age) ? null : age;
+  state.index = 0;
+  state.answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  show("view-quiz");
+});
+
+// --- Quiz rendering ---
+function renderQuestion() {
+  const q = QUESTIONS[state.index];
+  const prompt = state.respondent === "teen" ? q.teen : q.parent;
+  const domainMeta = DOMAINS[q.domain] || { name: q.domain };
+
+  $("domain-tag").textContent = domainMeta.name;
+  $("question-text").textContent = prompt;
+
+  const optsEl = $("options");
+  optsEl.innerHTML = "";
+  q.options.forEach((opt, optIdx) => {
+    const id = `opt-${state.index}-${optIdx}`;
+    const wrapper = document.createElement("label");
+    wrapper.className = "option" + (state.answers[state.index] === opt.value ? " selected" : "");
+    wrapper.setAttribute("for", id);
+    wrapper.innerHTML = `
+      <input type="radio" name="q-${state.index}" id="${id}" value="${opt.value}" ${state.answers[state.index] === opt.value ? "checked" : ""}>
+      <span>${opt.label}</span>
+    `;
+    wrapper.querySelector("input").addEventListener("change", () => {
+      state.answers[state.index] = opt.value;
+      // visually update
+      [...optsEl.querySelectorAll(".option")].forEach(el => el.classList.remove("selected"));
+      wrapper.classList.add("selected");
+      $("btn-next").disabled = false;
+    });
+    optsEl.appendChild(wrapper);
+  });
+
+  $("progress-text").textContent = `Question ${state.index + 1} of ${QUESTIONS.length}`;
+  $("progress-bar").style.width = `${((state.index) / QUESTIONS.length) * 100}%`;
+  $("btn-back").disabled = state.index === 0;
+  $("btn-next").disabled = state.answers[state.index] === null;
+  $("btn-next").textContent = state.index === QUESTIONS.length - 1 ? "See results" : "Next";
+}
+
+$("btn-back").addEventListener("click", () => {
+  if (state.index > 0) {
+    state.index--;
+    renderQuestion();
+  }
+});
+
+$("btn-next").addEventListener("click", () => {
+  if (state.answers[state.index] === null) return;
+  if (state.index < QUESTIONS.length - 1) {
+    state.index++;
+    renderQuestion();
+  } else {
+    renderResults();
+    show("view-results");
+  }
+});
+
+// --- Scoring ---
+function scoreByDomain() {
+  const totals = {}; // { domain: { sum, count } }
+  QUESTIONS.forEach((q, i) => {
+    const val = state.answers[i];
+    if (val === null) return;
+    if (!totals[q.domain]) totals[q.domain] = { sum: 0, count: 0 };
+    totals[q.domain].sum += val;
+    totals[q.domain].count += 1;
+  });
+  const result = {};
+  Object.keys(totals).forEach(domain => {
+    const { sum, count } = totals[domain];
+    const mean = count ? sum / count : 0;
+    const level = LEVEL_THRESHOLDS.find(t => mean <= t.max).level;
+    result[domain] = { mean, sum, count, level };
+  });
+  return result;
+}
+
+function isSafetyFlagged() {
+  // Any answer >=2 on a safety question (self-harm thoughts or substance coping >= "more than half the days") triggers the flag.
+  // For the self-harm question specifically, even "several days" (value 1) triggers it.
+  return QUESTIONS.some((q, i) => {
+    if (!q.safety) return false;
+    const val = state.answers[i];
+    if (val === null) return false;
+    if (q.domain === "safety" && q.teen.toLowerCase().includes("better off dead") && val >= 1) return true;
+    return val >= 2;
+  });
+}
+
+function isSelfHarmFlagged() {
+  return QUESTIONS.some((q, i) => {
+    if (q.domain !== "safety") return false;
+    const val = state.answers[i];
+    if (val === null) return false;
+    return q.teen.toLowerCase().includes("better off dead") && val >= 1;
+  });
+}
+
+// --- Results rendering ---
+function renderResults() {
+  const scores = scoreByDomain();
+  const teenLabel = state.teenName ? escapeHtml(state.teenName) : (state.respondent === "teen" ? "you" : "your teen");
+  $("result-name").textContent = teenLabel;
+
+  // Crisis flag
+  const crisisSlot = $("crisis-flag-slot");
+  crisisSlot.innerHTML = "";
+  if (isSafetyFlagged()) {
+    const selfHarm = isSelfHarmFlagged();
+    const div = document.createElement("div");
+    div.className = "crisis-flag";
+    div.innerHTML = `
+      <h2>${selfHarm ? "Please take this response seriously" : "Important: substance use to cope"}</h2>
+      <p>
+        ${selfHarm
+          ? `Responses suggest thoughts of self-harm or being better off dead. <strong>This warrants attention now</strong>, not later.`
+          : `Responses indicate substance use as a way of coping with feelings. This is a meaningful signal worth acting on.`}
+      </p>
+      <p>
+        <strong>What to do right now:</strong>
+        <ul style="color:#fee2e2; padding-left: 20px;">
+          ${selfHarm ? `
+            <li>Talk with your teen directly and calmly. Ask: "Are you having thoughts of hurting yourself or that you'd be better off not here?" Asking does not put the idea there — it opens the door.</li>
+            <li>Remove or lock up firearms, medications, and other means of harm in the home.</li>
+            <li>Contact a mental health professional today, or call/text <a href="tel:988">988</a>. If there's imminent danger, go to an emergency room or call 911.</li>
+          ` : `
+            <li>Talk with your teen non-judgmentally about what they're using and what it's helping them avoid feeling.</li>
+            <li>Contact their pediatrician or a teen-experienced therapist this week.</li>
+            <li>If you're worried about immediate safety, call <a href="tel:988">988</a>.</li>
+          `}
+          <li>You are not alone in this. Reaching out is the right move.</li>
+        </ul>
+      </p>
+    `;
+    crisisSlot.appendChild(div);
+  }
+
+  // Per-domain summary
+  const summary = $("results-summary");
+  summary.innerHTML = "";
+
+  // Display order: most-concerning first
+  const order = ["mood", "anxiety", "sleep", "school", "social", "selfimage", "family"];
+  const levelRank = { elevated: 0, moderate: 1, mild: 2, low: 3 };
+  const sorted = order
+    .filter(d => scores[d])
+    .sort((a, b) => levelRank[scores[a].level] - levelRank[scores[b].level]);
+
+  sorted.forEach(domainKey => {
+    const score = scores[domainKey];
+    const meta = DOMAINS[domainKey];
+    const level = score.level;
+    const pct = Math.min(100, Math.round((score.mean / 3) * 100));
+
+    const row = document.createElement("div");
+    row.className = "domain-row";
+    const suggestions = (meta.suggestions && meta.suggestions[level]) || [];
+    row.innerHTML = `
+      <div class="top">
+        <span class="name">${meta.name}</span>
+        <span class="badge ${level}">${LEVEL_LABELS[level]}</span>
+      </div>
+      <div class="meter"><div class="${level}" style="width:${pct}%"></div></div>
+      <p class="desc">${meta.description}</p>
+      <details ${level === "moderate" || level === "elevated" ? "open" : ""}>
+        <summary>What you can do</summary>
+        <ul>
+          ${suggestions.map(s => `<li>${s}</li>`).join("")}
+        </ul>
+      </details>
+    `;
+    summary.appendChild(row);
+  });
+
+  // Conversation starter — tailored to highest-scoring domain
+  const top = sorted[0];
+  const topMeta = DOMAINS[top];
+  const topLevel = scores[top].level;
+  const starter = generateConversationStarter(top, topLevel, teenLabel);
+  $("convo-starter").innerHTML = starter;
+}
+
+function generateConversationStarter(domain, level, teenLabel) {
+  const isParent = state.respondent === "parent";
+  const subject = isParent
+    ? (state.teenName ? state.teenName : "your teen")
+    : "yourself";
+  if (!isParent) {
+    return `<strong>For you:</strong> The area that scored highest is <strong>${DOMAINS[domain].name}</strong>. Consider sharing these results with a parent, school counselor, or trusted adult — you don't have to navigate this alone.`;
+  }
+  const openers = {
+    mood: `"I've noticed ${subject} has seemed a little heavier lately. I'm not asking to fix anything — I just want to understand what it's like for ${state.teenName ? "you" : "you"} right now."`,
+    anxiety: `"It seems like a lot has felt overwhelming recently. What's been weighing on ${state.teenName ? "you" : "you"} the most?"`,
+    sleep: `"I want to make sure ${state.teenName ? "you're" : "you're"} getting the sleep you need. Can we figure out together what's getting in the way?"`,
+    school: `"School has seemed hard lately. I'm not coming at this about grades — I want to know how ${state.teenName ? "you're" : "you're"} actually doing in it."`,
+    social: `"I've been wondering how things are going with your friends. No pressure to share — but if there's anything on your mind, I want to hear it."`,
+    selfimage: `"How ${state.teenName ? "you" : "you"} feel about yourself matters to me more than how you look or what you achieve. Is there stuff bouncing around in your head that I should know about?"`,
+    family: `"I want our home to feel like a place you can come to when something is hard. I might not always get it right — can you tell me what would help?"`
+  };
+  return `<strong>A possible opener:</strong> ${openers[domain] || openers.mood}`;
+}
+
+// --- Restart / Print ---
+$("btn-restart").addEventListener("click", () => {
+  state.index = 0;
+  state.answers = new Array(QUESTIONS.length).fill(null);
+  show("view-intro");
+});
+
+$("btn-print").addEventListener("click", () => window.print());
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+</script>
+</body>
+</html>
